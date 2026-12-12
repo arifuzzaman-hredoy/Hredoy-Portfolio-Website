@@ -1,8 +1,11 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// ISR: serve the cached page instantly and revalidate in the background
+// every 60s (data fetches use the same 60s window + cms-content tag).
+// Admin saves expire the tag immediately via /api/revalidate, so edits
+// still appear within seconds — but a sleeping backend (Render free
+// cold start) no longer fails first visits with a server error.
+export const revalidate = 60;
 import ScriptLoader from "@/components/public/ScriptLoader";
 import HomeContent from "@/components/public/HomeContent";
 import SiteInteractions from "@/components/public/SiteInteractions";
@@ -18,7 +21,6 @@ import {
 } from "@/lib/cms";
 
 async function HomeData() {
-  await connection();
   const [content, projects, lists, siteImages, identity, certificates, categories] =
     await Promise.all([
       getContent(),

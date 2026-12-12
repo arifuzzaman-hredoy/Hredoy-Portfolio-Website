@@ -1,5 +1,6 @@
-// Server-side access to the Go CMS API. Every value comes strictly from
-// PostgreSQL via the Go backend — no static defaults or fallbacks are used.
+// Server-side access to the Go CMS API. Values come from PostgreSQL via
+// the Go backend and are cached (60s + tag) so a cold/sleeping backend
+// serves stale content instead of failing the page. See getJSON below.
 
 import { cache } from "react";
 import type { Project } from "./cms-render";
@@ -68,18 +69,24 @@ const BACKEND_URL = (
 async function getJSON<T>(path: string): Promise<T> {
   try {
     const res = await fetch(`${BACKEND_URL}${path}`, {
-      cache: "no-store",
+      // Tagged data cache: fresh for 60s, then stale-while-revalidate.
+      // Instant edits after an admin save come from POST /api/revalidate
+      // expiring this tag (see app/api/revalidate/route.ts).
+      next: { revalidate: 60, tags: [CMS_CACHE_TAG] },
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) {
       throw new Error(`CMS backend ${path} returned HTTP ${res.status}`);
     }
     return (await res.json()) as T;
   } catch (err) {
-    // During `docker build` (next build), the Go backend service (`app:8080`) is
-    // not running yet. Allow static shell/404 build to complete; runtime requests
-    // always require a live Go backend + PostgreSQL and will throw on failure.
+    // During `next build`, the Go backend may be unreachable (e.g. a cold
+    // Render free instance still spinning up). Allow the static shell build
+    // to complete with empty payloads; the first requests then revalidate.
+    // At runtime, failures throw on purpose: with the tagged data cache
+    // above, Next.js keeps serving the last good response (stale) instead
+    // of failing the page while the backend recovers.
     if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
       return {} as T;
     }
