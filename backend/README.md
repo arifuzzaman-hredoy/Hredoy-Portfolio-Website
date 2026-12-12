@@ -46,4 +46,9 @@ APP_PORT=$PORT ./portfolio
 
 Auto-deploy triggers on commits that touch this `backend/` directory
 (other paths, e.g. `frontend/` or `.github/`, do not redeploy the
-backend).
+backend). The service source must be connected via the Git Provider
+(GitHub) with this repository selected — a plain public-repository
+source receives no push events and only deploys manually. When the
+source is changed in the dashboard, re-check the runtime: Render may
+re-detect it (e.g. to Docker), so set the runtime back to Go with the
+build/start commands above.
