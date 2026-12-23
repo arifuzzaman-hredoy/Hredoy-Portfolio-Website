@@ -1,0 +1,59 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oxytum-portfolio-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "oxytum-portfolio-web"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "7a72588d165840c895a90b1c452af88c"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "oxytum-portfolio-tags",
+      "database_id": "959afdcc-a32a-4d06-9b2b-fef7a6bc2876"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler"]
+    }
+  ],
+  "vars": {
+    "PORTFOLIO_BACKEND_URL": "https://hredoy-portfolio-backend.onrender.com",
+    "SITE_URL": "https://oxytumzone.com"
+  },
+  "routes": [
+    {
+      "pattern": "oxytumzone.com/*",
+      "zone_name": "oxytumzone.com"
+    },
+    {
+      "pattern": "www.oxytumzone.com/*",
+      "zone_name": "oxytumzone.com"
+    }
+  ],
+  "workers_dev": true
+}

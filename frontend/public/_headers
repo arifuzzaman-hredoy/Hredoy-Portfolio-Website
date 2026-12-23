@@ -1,0 +1,12 @@
+# Static assets are served by Cloudflare Workers Static Assets before the
+# Next.js Worker runs, so the cache policy from next.config.ts is mirrored here.
+# Rules run in UTF-8 byte order; narrower rules detach and replace Cache-Control.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/imgs/hero-tools/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
